@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "version": "MatriX.145.Client",
+    "versionInt": 145,
+    "desc": "TorrServe MatriX.145.Client - uncensored client build",
+    "link": "https://github.com/Alex-Goodwin1/TorrServer-DSM/releases/download/v2.152-106/TorrServe-Android-2.152-106.apk"
+  }
+]
