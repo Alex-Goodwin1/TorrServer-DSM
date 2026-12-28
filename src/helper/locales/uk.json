@@ -160,5 +160,10 @@
   "Tick the libraries that use the FUSE folder. Nothing ticked: all libraries are scanned. The scan only reads folder names and does not download any torrent data.": "Позначте бібліотеки, які використовують теку FUSE. Нічого не позначено — скануються всі бібліотеки. Сканування лише читає назви тек і не завантажує дані торрентів.",
   "Where to find the Plex token": "Де знайти токен Plex",
   "Loading...": "Завантаження...",
-  "Plex could not be reached now": "Не вдалося зв’язатися з Plex"
+  "Plex could not be reached now": "Не вдалося зв’язатися з Plex",
+  "The torrent port in the TorrServer settings is below 1024, so TorrServer cannot start: ports below 1024 need root, and this package runs without it.": "Порт для торрентів у налаштуваннях TorrServer нижчий за 1024, тому TorrServer не запускається: порти нижче 1024 потребують root, а пакет працює без нього.",
+  "Port in the settings: ": "Порт у налаштуваннях: ",
+  "Reset the port to automatic and start": "Скинути порт на автоматичний і запустити",
+  "The torrent port is not in the TorrServer settings": "Порту торрентів немає в налаштуваннях TorrServer",
+  "The torrent port is reset": "Порт торрентів скинуто"
 }

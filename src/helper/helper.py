@@ -72,6 +72,8 @@ HELPER_DIR = os.path.dirname(os.path.abspath(__file__))
 STATUS_LOGO_FILE = os.path.join(HELPER_DIR, "torrserver-status.png")
 
 RESTART_SCRIPT = "/var/packages/TorrServer/scripts/restart-torrserver"
+TORRSERVER_SETTINGS = os.path.join(PACKAGE_VAR, "settings.json")
+TORRENT_PORT_PATTERN = re.compile(r'("PeersListenPort"\s*:\s*)(\d+)')
 RESTART_LOCK = os.path.join(PACKAGE_VAR, "restart.lock")
 RESTART_MIN_SECONDS = 3
 RESTART_GIVE_UP_SECONDS = 90
@@ -993,12 +995,69 @@ def last_problem_lines(count=3, width=220):
     return [line[:width] for line in lines[-count:]]
 
 
-def stopped_info_html():
-    lines = last_problem_lines()
-    if not lines:
+def low_torrent_port():
+    """The port for incoming torrent connections when it is one this package
+    cannot open, else None. Ports below 1024 need root, and the package runs
+    without it: TorrServer then stops right after the start."""
+    try:
+        with open(TORRSERVER_SETTINGS, "r", encoding="utf-8") as f:
+            match = TORRENT_PORT_PATTERN.search(f.read())
+    except OSError:
+        return None
+
+    if match and 0 < int(match.group(2)) < 1024:
+        return int(match.group(2))
+
+    return None
+
+
+def reset_torrent_port():
+    """Put the torrent port back to 0 (TorrServer picks a free one). The old
+    settings stay next to the file as settings.json.bak. Returns (ok, message)."""
+    try:
+        with open(TORRSERVER_SETTINGS, "r", encoding="utf-8") as f:
+            text = f.read()
+    except OSError as e:
+        return False, "Unable to read TorrServer settings: {}".format(e)
+
+    changed, count = TORRENT_PORT_PATTERN.subn(r"\g<1>0", text)
+
+    if not count:
+        return False, "The torrent port is not in the TorrServer settings"
+
+    try:
+        write_file(TORRSERVER_SETTINGS + ".bak", text)
+        write_file(TORRSERVER_SETTINGS, changed)
+    except OSError as e:
+        return False, "Unable to write settings: {}".format(e)
+
+    return True, "The torrent port is reset"
+
+
+def low_port_notice_html():
+    port = low_torrent_port()
+
+    if port is None:
         return ""
 
     return (
+        '<div class="stopped-info">'
+        '<div class="status-subtitle">The torrent port in the TorrServer settings is below 1024, '
+        'so TorrServer cannot start: ports below 1024 need root, and this package runs without it.</div>'
+        '<div class="status-subtitle">Port in the settings: {}</div>'
+        '<form method="post" action="./fix-port"><button type="submit">'
+        'Reset the port to automatic and start</button></form>'
+        '</div>'
+    ).format(port)
+
+
+def stopped_info_html():
+    notice = low_port_notice_html()
+    lines = last_problem_lines()
+    if not lines:
+        return notice
+
+    return notice + (
         '<div class="stopped-info">'
         '<div class="status-subtitle">Last lines of the log:</div><pre translate="no">{}</pre>'
         '</div>'
@@ -3910,6 +3969,31 @@ class Handler(BaseHTTPRequestHandler):
                 answer = {"ok": True, "libraries": libraries} if state == "ok" else {"ok": False, "error": state}
 
             self.send_text(json.dumps(answer))
+            return
+
+        if path == "/fix-port":
+            ok, message = reset_torrent_port()
+
+            if ok:
+                ok, message = restart_torrserver()
+
+            if ok:
+                self.redirect("./")
+            else:
+                self.send_html(
+                    localize_html(
+                        page_header("Restart Error")
+                        + """
+<div class="card">
+<h1>Restart failed</h1>
+<p>{}</p>
+</div>
+""".format(html.escape(message))
+                        + page_footer()
+                    ),
+                    500,
+                )
+
             return
 
         if path == "/restart":

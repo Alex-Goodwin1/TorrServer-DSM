@@ -693,6 +693,43 @@ class StoppedStatusTests(Base):
         self.assertIn("boom", block)
         self.assertNotIn("Start", block)
 
+    def write_settings(self, text):
+        self.write(h.TORRSERVER_SETTINGS, text)
+
+    def test_a_torrent_port_below_1024_is_found_and_offered_for_a_fix(self):
+        self.write_settings('{\n  "BitTorr": {\n    "PeersListenPort": 53,\n    "CacheSize": 1\n  }\n}\n')
+        self.assertEqual(h.low_torrent_port(), 53)
+        page = h.main_page("nas.local")
+        self.assertIn("below 1024", page)
+        self.assertIn("Port in the settings: 53", page)
+        self.assertIn('action="./fix-port"', page)
+
+    def test_ports_that_work_raise_no_notice(self):
+        for value in ("0", "1024", "50000"):
+            self.write_settings('{"BitTorr": {"PeersListenPort": %s}}' % value)
+            self.assertIsNone(h.low_torrent_port(), value)
+            self.assertNotIn("fix-port", h.main_page("nas.local"))
+        os.unlink(h.TORRSERVER_SETTINGS)
+        self.assertIsNone(h.low_torrent_port())
+
+    def test_the_fix_resets_only_the_port_and_keeps_a_copy(self):
+        original = '{\n  "BitTorr": {\n    "PeersListenPort": 53,\n    "CacheSize": 1\n  }\n}\n'
+        self.write_settings(original)
+        ok, message = h.reset_torrent_port()
+        self.assertTrue(ok, message)
+        data = json.loads(open(h.TORRSERVER_SETTINGS).read())
+        self.assertEqual(data, {"BitTorr": {"PeersListenPort": 0, "CacheSize": 1}})
+        self.assertEqual(open(h.TORRSERVER_SETTINGS + ".bak").read(), original)
+        self.assertIsNone(h.low_torrent_port())
+
+    def test_the_fix_without_a_port_in_the_settings_changes_nothing(self):
+        self.write_settings('{"BitTorr": {}}')
+        ok, message = h.reset_torrent_port()
+        self.assertFalse(ok)
+        self.assertFalse(os.path.exists(h.TORRSERVER_SETTINGS + ".bak"))
+        os.unlink(h.TORRSERVER_SETTINGS)
+        self.assertFalse(h.reset_torrent_port()[0])
+
     def test_while_restarting_there_is_no_start_button(self):
         h.RESTART_STATE["started"] = time.monotonic()
         self.assertNotIn(">Start<", h.main_page("nas.local"))

@@ -160,5 +160,10 @@
   "Tick the libraries that use the FUSE folder. Nothing ticked: all libraries are scanned. The scan only reads folder names and does not download any torrent data.": "Pažymėkite mediatekas, naudojančias FUSE aplanką. Nieko nepažymėjus skenuojamos visos mediatekos. Skenavimas tik skaito aplankų pavadinimus ir neatsisiunčia torentų duomenų.",
   "Where to find the Plex token": "Kur rasti „Plex“ žetoną",
   "Loading...": "Įkeliama...",
-  "Plex could not be reached now": "Nepavyko susisiekti su „Plex“"
+  "Plex could not be reached now": "Nepavyko susisiekti su „Plex“",
+  "The torrent port in the TorrServer settings is below 1024, so TorrServer cannot start: ports below 1024 need root, and this package runs without it.": "„TorrServer“ nustatymuose torentų prievadas yra mažesnis nei 1024, todėl „TorrServer“ nepasileidžia: prievadams žemiau 1024 reikia root, o paketas veikia be jo.",
+  "Port in the settings: ": "Prievadas nustatymuose: ",
+  "Reset the port to automatic and start": "Nustatyti prievadą automatiškai ir paleisti",
+  "The torrent port is not in the TorrServer settings": "Torentų prievado nėra „TorrServer“ nustatymuose",
+  "The torrent port is reset": "Torentų prievadas nustatytas iš naujo"
 }

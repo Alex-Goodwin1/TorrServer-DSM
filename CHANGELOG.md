@@ -8,6 +8,28 @@ short numbered list in English that DSM Package Center shows next to the update
 button (it goes into the `changelog` field of the package `INFO`; up to 600
 characters, no quotes). GitHub does not show it in the release notes.
 
+## 2.18.153 (2026-12-27)
+
+<!-- package-center: 1. Update to TorrServer MatriX.153. 2. If TorrServer does not start because its torrent port is below 1024, the package window says so and fixes it with one button. -->
+
+TorrServer updated from `MatriX.152` to `MatriX.153`.
+
+### Added
+
+- **Torrent port below 1024:** such a port needs root, which the package does
+  not have, so TorrServer could not start. The Status page now says so and has
+  a button that resets the port to automatic and starts TorrServer. The other
+  settings stay; the old file is kept as `settings.json.bak`.
+
+### Changed
+
+- **TorrServer:** updated to `MatriX.153`:
+  - the web player can cast to Google Cast devices;
+  - playlists list only audio and subtitle files as external tracks;
+  - Movento is among the external players (Apple devices);
+  - a crash when a torrent is closed while being opened is fixed;
+  - the torrent and FUSE libraries are updated.
+
 ## 2.17.152 (2026-11-28)
 
 <!-- package-center: 1. Update to TorrServer MatriX.152. The package itself is unchanged. -->
